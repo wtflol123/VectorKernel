@@ -422,6 +422,16 @@ static int fq_enqueue(struct sk_buff *skb, struct Qdisc *sch,
 {
 	struct fq_sched_data *q = qdisc_priv(sch);
 	struct fq_flow *f;
+	u64 now = ktime_get_ns();
+
+	if (skb->tstamp > now + 10ULL * NSEC_PER_SEC) {
+		pr_warn_ratelimited("fq: bad tstamp=%lld dev=%s proto=%04x len=%u iif=%d sk_proto=%d\n",
+				    skb->tstamp, qdisc_dev(sch)->name,
+				    ntohs(skb->protocol), skb->len, skb->skb_iif,
+				    skb->sk && sk_fullsock(skb->sk) ?
+				    skb->sk->sk_protocol : -1);
+		skb->tstamp = 0;
+	}
 
 	if (unlikely(sch->q.qlen >= sch->limit))
 		return qdisc_drop(skb, sch, to_free);
