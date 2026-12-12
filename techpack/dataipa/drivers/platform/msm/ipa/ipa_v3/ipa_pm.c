@@ -435,6 +435,11 @@ static void activate_work_func(struct work_struct *work)
 		}
 
 		IPA_PM_DBG_STATE(client->hdl, client->name, client->state);
+		mutex_lock(&ipa_pm_ctx->client_mutex);
+		if (client->callback)
+			client->callback(client->callback_params,
+					 IPA_PM_CLIENT_ACTIVATED);
+		mutex_unlock(&ipa_pm_ctx->client_mutex);
 		return;
 	}
 

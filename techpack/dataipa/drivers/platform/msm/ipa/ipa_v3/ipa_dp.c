@@ -542,19 +542,11 @@ int ipa3_send(struct ipa3_sys_context *sys,
 		}
 
 		if (i == (num_desc - 1)) {
-			if (!sys->use_comm_evt_ring ||
-			    (sys->pkt_sent % IPA_EOT_THRESH == 0)) {
-				gsi_xfer[i].flags |=
-					GSI_XFER_FLAG_EOT;
-				gsi_xfer[i].flags |=
-					GSI_XFER_FLAG_BEI;
-				hrtimer_try_to_cancel(&sys->db_timer);
-				sys->nop_pending = false;
-			} else {
-				send_nop = true;
-			}
-			gsi_xfer[i].xfer_user_data =
-				tx_pkt_first;
+			gsi_xfer[i].flags |= GSI_XFER_FLAG_EOT;
+			gsi_xfer[i].flags |= GSI_XFER_FLAG_BEI;
+			hrtimer_try_to_cancel(&sys->db_timer);
+			sys->nop_pending = false;
+			gsi_xfer[i].xfer_user_data = tx_pkt_first;
 		} else {
 			gsi_xfer[i].flags |=
 				GSI_XFER_FLAG_CHAIN;
